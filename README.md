@@ -8,22 +8,6 @@ SSH connection and nothing is exposed on a port.
 This replaces `knife-bastion`, which listened on `127.0.0.1:4443` (reachable by
 every local user) and mutated process-global `TCPSocket` settings.
 
-## How it works
-
-- `ssh -f -n -N -M -S <dir>/ctl.sock -D <dir>/socks.sock ...` runs one master.
-  `-M`/`-S` give us `ssh -O check` for liveness and `ssh -O exit` for a clean
-  stop, so no PID guessing.
-- `KnifeSocket::ChefHook` is prepended to `Chef::HTTP::BasicClient` (`#http_client_builder`),
-  because that is what Chef's HTTP stack actually builds — `Chef::HTTP#http_client`
-  returns a `BasicClient`, never a `Net::HTTP`. Every `Net::HTTP` client Chef
-  constructs gets its own `timeouted_connect` that opens the unix socket and
-  speaks SOCKS5. TLS, certificate verification and SNI stay Net::HTTP's job —
-  the host name never changes.
-- Starting is serialised with `flock`, so two `knife` runs that start at the
-  same moment produce one master. Liveness is decided by an actual SOCKS
-  greeting: after an ssh crash the socket file survives, and that file must not
-  be mistaken for a working tunnel.
-
 ## Requirements
 
 - Ruby >= 3.2, `chef` >= 18, `net-http` >= 0.9. The gem refuses to load its
@@ -40,7 +24,7 @@ every local user) and mutated process-global `TCPSocket` settings.
 
 ```ruby
 # Gemfile
-gem 'knife-socket', path: '/path/to/knife-socket'
+gem 'knife-socket'
 ```
 
 ```ruby
@@ -97,6 +81,22 @@ IP literals are sent as SOCKS address types, not as domain names: IPv4 as
 Bracketed client addresses (`https://[::1]/`) are normalised before Net::HTTP
 sees them, so SNI is skipped as RFC 6066 requires and `post_connection_check`
 runs against the literal.
+
+## How it works
+
+- `ssh -f -n -N -M -S <dir>/ctl.sock -D <dir>/socks.sock ...` runs one master.
+  `-M`/`-S` give us `ssh -O check` for liveness and `ssh -O exit` for a clean
+  stop, so no PID guessing.
+- `KnifeSocket::ChefHook` is prepended to `Chef::HTTP::BasicClient` (`#http_client_builder`),
+  because that is what Chef's HTTP stack actually builds — `Chef::HTTP#http_client`
+  returns a `BasicClient`, never a `Net::HTTP`. Every `Net::HTTP` client Chef
+  constructs gets its own `timeouted_connect` that opens the unix socket and
+  speaks SOCKS5. TLS, certificate verification and SNI stay Net::HTTP's job —
+  the host name never changes.
+- Starting is serialised with `flock`, so two `knife` runs that start at the
+  same moment produce one master. Liveness is decided by an actual SOCKS
+  greeting: after an ssh crash the socket file survives, and that file must not
+  be mistaken for a working tunnel.
 
 ## Tests
 
