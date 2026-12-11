@@ -1,0 +1,19 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: docker
+    container: ruby:3.4
+    steps:
+      - name: Checkout
+        uses: https://github.com/actions/checkout@v4
+
+      - name: Install dependencies
+        run: bundle install --jobs 4
+
+      - name: Tests and style
+        run: bundle exec rake

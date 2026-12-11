@@ -1,0 +1,36 @@
+AllCops:
+  TargetRubyVersion: 3.2
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - '.superpowers/**/*'
+    - 'vendor/**/*'
+
+Style/Documentation:
+  Enabled: false
+
+# start/stop/check/liveness helpers are commands that report success, not
+# predicates.
+Naming/PredicateMethod:
+  Enabled: false
+
+# The gem is named knife-socket, so its entry point is lib/knife-socket.rb.
+Naming/FileName:
+  Exclude:
+    - 'lib/knife-socket.rb'
+
+Naming/MethodParameterName:
+  MinNameLength: 2
+
+Metrics/AbcSize:
+  Max: 25
+  Exclude:
+    - 'test/**/*'
+
+Metrics/MethodLength:
+  Max: 20
+  Exclude:
+    - 'test/**/*'
+
+Metrics/ClassLength:
+  Max: 150

@@ -1,0 +1,5 @@
+/.bundle/
+/.superpowers/
+/Gemfile.lock
+/pkg/
+/tmp/
